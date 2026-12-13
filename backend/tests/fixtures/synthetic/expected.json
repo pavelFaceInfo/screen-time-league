@@ -1,0 +1,31 @@
+{
+  "submitted_at": "2026-12-14T09:45:00+02:00",
+  "cases": {
+    "day_yesterday_5h23.png": {
+      "ok": true,
+      "minutes": 323,
+      "date": "2026-12-13"
+    },
+    "day_today_47m.png": {
+      "ok": true,
+      "minutes": 47,
+      "date": "2026-12-14"
+    },
+    "day_monday_2h5_dark.png": {
+      "ok": true,
+      "minutes": 125,
+      "date": "2026-12-08"
+    },
+    "day_10h_us_format.png": {
+      "ok": true,
+      "minutes": 604,
+      "date": "2026-12-12"
+    },
+    "week_avg_reject.png": {
+      "ok": false
+    },
+    "not_screen_time.png": {
+      "ok": false
+    }
+  }
+}
