@@ -1,5 +1,5 @@
 /**
- * Screen Time League — Google Apps Script backend.
+ * Clasament Screen Time — Google Apps Script backend.
  *
  * Bind this script to the Google Sheet (Extensions → Apps Script), run setup()
  * once, then deploy as a Web App (Execute as: Me, Who has access: Anyone).
@@ -33,7 +33,7 @@ const PLAYERS_HEADERS = ['email', 'name', 'updated_at'];
 const IOS_LOG_HEADERS = ['processed_at', 'response_id', 'email', 'player', 'date', 'minutes', 'total_text', 'view',
   'date_label', 'confidence', 'status', 'notes', 'file_url'];
 
-const FORM_TITLE = 'Screen Time League — iPhone daily report';
+const FORM_TITLE = 'Clasament Screen Time — iPhone daily report';
 const Q_NAME = 'Your name (optional — leave empty to reuse your previous name)';
 const Q_DATE = 'Which day is this screenshot for?';
 const Q_SCREENSHOT = 'Screen Time screenshot';

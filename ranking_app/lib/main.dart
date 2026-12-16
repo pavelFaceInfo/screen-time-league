@@ -16,7 +16,7 @@ class LeagueApp extends StatelessWidget {
   const LeagueApp({super.key});
   @override
   Widget build(BuildContext context) => MaterialApp(
-        title: 'Screen Time League',
+        title: 'Clasament Screen Time',
         theme: ThemeData(colorSchemeSeed: Colors.teal, useMaterial3: true),
         darkTheme: ThemeData(colorSchemeSeed: Colors.teal, brightness: Brightness.dark, useMaterial3: true),
         home: const LeaguePage(),
@@ -140,7 +140,7 @@ class _LeaguePageState extends State<LeaguePage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Screen Time League'),
+        title: const Text('Clasament Screen Time'),
         actions: [
           IconButton(
             tooltip: lowestWins ? 'Least screen time ranks first' : 'Most screen time ranks first',

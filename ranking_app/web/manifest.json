@@ -1,11 +1,11 @@
 {
-    "name": "screentime_league",
-    "short_name": "screentime_league",
+    "name": "Clasament Screen Time",
+    "short_name": "Clasament",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#00897B",
+    "theme_color": "#00897B",
+    "description": "Clasamentul timpului petrecut pe telefon",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

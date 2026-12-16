@@ -1,4 +1,4 @@
-# Screen Time League
+# Clasament Screen Time
 
 Friends log their daily screen time into one Google Sheet; a ranking app shows who averages the least.
 
