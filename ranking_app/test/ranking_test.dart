@@ -22,6 +22,16 @@ void main() {
     expect(presetRange(Preset.allTime, now, earliest: DateTime(2026, 10, 3)).lengthDays, 72);
   });
 
+  // Only bites when the tests run in a zone with DST, e.g. TZ=Europe/Bucharest.
+  test('presets are right the day after the clocks go forward', () {
+    final monday = DateTime(2027, 3, 29, 10); // EU clocks changed on Sunday 28 March
+    expect(presetRange(Preset.yesterday, monday).start, DateTime(2027, 3, 28));
+    expect(presetRange(Preset.last7, monday).start, DateTime(2027, 3, 22));
+    expect(presetRange(Preset.last7, monday).end, DateTime(2027, 3, 28));
+    expect(presetRange(Preset.last30, monday).start, DateTime(2027, 2, 27));
+    expect(presetRange(Preset.last7, monday, includeToday: true).start, DateTime(2027, 3, 23));
+  });
+
   test('range length is DST-proof', () {
     expect(DayRange(DateTime(2026, 3, 1), DateTime(2026, 3, 31)).lengthDays, 31);
     expect(DayRange(DateTime(2026, 10, 1), DateTime(2026, 10, 31)).lengthDays, 31);
@@ -52,6 +62,39 @@ void main() {
     final r = rank([e('2026-12-12', 'A', 60), e('2026-12-12', 'B', 60), e('2026-12-13', 'B', 60)],
         presetRange(Preset.last7, now));
     expect(r.first.player, 'B');
+  });
+
+  test('compareRange: the days right before the selected range', () {
+    final last7 = presetRange(Preset.last7, now); // 7–13 Dec
+    final week = compareRange(CompareTo.previousWeek, last7);
+    expect([week.start, week.end], [DateTime(2026, 11, 30), DateTime(2026, 12, 6)]);
+
+    final last30 = presetRange(Preset.last30, now);
+    expect(compareRange(CompareTo.previousWeek, last30).lengthDays, 7);
+    final period = compareRange(CompareTo.previousPeriod, last30);
+    expect(period.lengthDays, 30);
+    expect(period.end, DateTime(2026, 11, 13));
+
+    final custom = DayRange(DateTime(2026, 10, 1), DateTime(2026, 10, 5));
+    expect(compareRange(CompareTo.custom, last7, custom: custom), same(custom));
+    expect(compareRange(CompareTo.custom, last7).start, week.start);
+  });
+
+  test('percentChange', () {
+    PlayerStats s(int m) => PlayerStats('A', {DateTime(2026, 12, 1): m}, {});
+    expect(percentChange(s(90), s(120)), closeTo(-25, 1e-9));
+    expect(percentChange(s(150), s(120)), closeTo(25, 1e-9));
+    expect(percentChange(s(90), null), isNull);
+    expect(percentChange(s(90), s(0)), isNull);
+  });
+
+  test('sortByChange: most improved first, no baseline last', () {
+    PlayerStats s(String p, int m) => PlayerStats(p, {DateTime(2026, 12, 1): m}, {});
+    final now = [s('New', 10), s('Worse', 60), s('Better', 300)];
+    final before = {'worse': s('Worse', 50), 'better': s('Better', 400)};
+    expect(sortByChange(now, before).map((p) => p.player), ['Better', 'Worse', 'New']);
+    expect(sortByChange(now, before, lowestWins: false).map((p) => p.player), ['Worse', 'Better', 'New']);
+    expect(sortByChange(now, {}).map((p) => p.player), ['New', 'Worse', 'Better']);
   });
 
   test('fmtMinutes', () {

@@ -25,6 +25,10 @@ DateTime parseDay(String s) {
 
 DateTime dayOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
+/// Midnight [n] calendar days earlier. Subtracting a Duration would be an hour off across a DST change,
+/// which can land on the wrong day.
+DateTime daysBefore(DateTime d, int n) => DateTime(d.year, d.month, d.day - n);
+
 /// Inclusive range of days.
 class DayRange {
   final DateTime start, end;
@@ -53,15 +57,15 @@ const presetLabels = {
 /// Ranges end yesterday unless [includeToday]: today is still being counted and would drag averages down.
 DayRange presetRange(Preset p, DateTime now, {bool includeToday = false, DateTime? earliest}) {
   final today = dayOnly(now);
-  final last = includeToday ? today : today.subtract(const Duration(days: 1));
+  final last = includeToday ? today : daysBefore(today, 1);
   switch (p) {
     case Preset.yesterday:
-      final y = today.subtract(const Duration(days: 1));
+      final y = daysBefore(today, 1);
       return DayRange(y, y);
     case Preset.last7:
-      return DayRange(last.subtract(const Duration(days: 6)), last);
+      return DayRange(daysBefore(last, 6), last);
     case Preset.last30:
-      return DayRange(last.subtract(const Duration(days: 29)), last);
+      return DayRange(daysBefore(last, 29), last);
     case Preset.thisMonth:
       final first = DateTime(today.year, today.month, 1);
       // On the 1st, "this month so far" without today is empty: fall back to today.
@@ -73,6 +77,32 @@ DayRange presetRange(Preset p, DateTime now, {bool includeToday = false, DateTim
       return DayRange(earliest ?? last, last);
   }
 }
+
+/// What the selected range is compared with.
+enum CompareTo { previousWeek, previousPeriod, custom }
+
+const compareLabels = {
+  CompareTo.previousWeek: 'Previous week',
+  CompareTo.previousPeriod: 'Previous period (same length)',
+  CompareTo.custom: 'Custom…',
+};
+
+/// The days right before [selected]: 7 of them, or as many as [selected] has.
+/// For [CompareTo.custom] the caller supplies the range; without one it falls back to the previous week.
+DayRange compareRange(CompareTo c, DayRange selected, {DayRange? custom}) {
+  if (c == CompareTo.custom && custom != null) return custom;
+  final days = c == CompareTo.previousPeriod ? selected.lengthDays : 7;
+  return DayRange(daysBefore(selected.start, days), daysBefore(selected.start, 1));
+}
+
+/// Change of the daily average in %, negative = less screen time. Null when there is nothing to compare with.
+double? percentChange(PlayerStats current, PlayerStats? baseline) {
+  if (baseline == null || baseline.averageMinutes == 0) return null;
+  return (current.averageMinutes / baseline.averageMinutes - 1) * 100;
+}
+
+/// Identifies a player regardless of case and spacing.
+String playerKey(String name) => name.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
 
 class PlayerStats {
   final String player;
@@ -95,7 +125,7 @@ List<PlayerStats> rank(Iterable<Entry> entries, DayRange range, {bool lowestWins
   final sources = <String, Set<String>>{};
   for (final e in entries) {
     if (!range.contains(e.date) || e.player.trim().isEmpty) continue;
-    final key = e.player.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+    final key = playerKey(e.player);
     names.putIfAbsent(key, () => e.player.trim());
     final days = byKey.putIfAbsent(key, () => {});
     days[e.date] = (days[e.date] ?? 0) + e.minutes;
@@ -110,6 +140,22 @@ List<PlayerStats> rank(Iterable<Entry> entries, DayRange range, {bool lowestWins
     return b.daysLogged.compareTo(a.daysLogged);
   });
   return list;
+}
+
+/// Reorders [ranked] by [percentChange] against [baseline] (keyed by [playerKey]): most improved first when
+/// [lowestWins]. Players without a baseline always come last. Ties keep their order in [ranked].
+List<PlayerStats> sortByChange(List<PlayerStats> ranked, Map<String, PlayerStats> baseline, {bool lowestWins = true}) {
+  final rows = [
+    for (final (i, p) in ranked.indexed) (i, p, percentChange(p, baseline[playerKey(p.player)])),
+  ];
+  rows.sort((a, b) {
+    final (i, _, x) = a;
+    final (j, _, y) = b;
+    if (x == null || y == null) return x == y ? i.compareTo(j) : (x == null ? 1 : -1);
+    final c = lowestWins ? x.compareTo(y) : y.compareTo(x);
+    return c != 0 ? c : i.compareTo(j);
+  });
+  return [for (final (_, p, _) in rows) p];
 }
 
 String fmtMinutes(num m) {

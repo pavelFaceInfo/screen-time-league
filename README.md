@@ -67,6 +67,9 @@ flutter build web --release --dart-define=ENDPOINT=… --dart-define=TOKEN=…  
 Ranges: yesterday, last 7/30 days, this/last month, all time, or custom. Ranges end **yesterday** unless
 "incl. today" is on, because today is still running. ↑/↓ flips whether the least or the most screen time
 ranks first. Tap a player for their daily breakdown.
+**Compare** (on by default) shows how much better or worse each daily average is, in %, than in the 7 days
+right before the selected range. Tap the "vs …" text to compare with the previous period of the same length or
+with custom dates instead. The **%** button orders the ranking by that change instead of the average.
 
 ### 4. iPhone friends
 Share the form's published link, or one of the Shortcuts in `docs/ios_shortcuts.md`.
