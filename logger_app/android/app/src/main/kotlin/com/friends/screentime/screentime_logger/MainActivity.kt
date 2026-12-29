@@ -60,7 +60,9 @@ class MainActivity : FlutterActivity() {
                     val count = call.argument<Int>("count") ?: 7
                     io.execute {
                         val payload = runCatching {
-                            Syncer.recentDays(applicationContext, count).map {
+                            val days = Syncer.recentDays(applicationContext, count)
+                            days.firstOrNull()?.let { ScreenTimeWidget.show(applicationContext, it) }
+                            days.map {
                                 mapOf(
                                     "date" to it.date.toString(),
                                     "minutes" to it.appTimeMinutes,

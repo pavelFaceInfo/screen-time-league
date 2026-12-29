@@ -56,6 +56,8 @@ flutter build apk --release \
 Friends install the APK, enter their name, and grant **Usage access** when the app asks. On
 Xiaomi/Huawei/Samsung, also tap **Allow** on the battery card. The app syncs on open and every ~3 h in
 the background, and it backfills up to 7 days.
+**Widget:** long-press the home screen → Widgets → Screen Time Logger → *Screen time today*. It refreshes about
+every 30 min (Android's minimum), on ↻, and whenever the app opens or syncs. Tapping it opens the app.
 Without the `--dart-define`s, the URL and token can be typed in under ⚙ Settings.
 
 ### 3. Ranking app

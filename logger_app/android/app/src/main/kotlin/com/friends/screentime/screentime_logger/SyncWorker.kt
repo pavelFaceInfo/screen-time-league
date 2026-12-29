@@ -16,6 +16,7 @@ import java.util.concurrent.TimeUnit
 class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         val r = Syncer.sync(applicationContext)
+        ScreenTimeWidget.refresh(applicationContext)
         when {
             r.ok -> Result.success()
             // Missing setup/permission: retrying won't help until the user opens the app.
